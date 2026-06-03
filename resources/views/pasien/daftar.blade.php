@@ -66,7 +66,7 @@
                                 Pilih Jadwal Periksa
                             </label>
 
-                            <select name="id_jadwal" id="jadwalSelect" class="w-full border-2 rounded-lg p-2">
+                            <select name="jadwal_id" id="jadwalSelect" class="w-full border-2 rounded-lg p-2">
                                 <option value="">-- Pilih Jadwal --</option>
 
                                 @foreach ($jadwals as $jadwal)

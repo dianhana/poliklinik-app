@@ -86,6 +86,12 @@
                     @enderror
                 </div>
 
+                {{-- stok --}}
+                <div class="mb-3">
+                    <label>Stok</label>
+                    <input type="number" name="stok" value="{{ $obat->stok }}" class="form-control">
+                </div>
+
 
                 {{-- Buttons --}}
                 <div class="flex gap-3">

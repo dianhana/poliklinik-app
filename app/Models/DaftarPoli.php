@@ -9,7 +9,7 @@ class DaftarPoli extends Model
     protected $table = 'daftar_poli';
 
     protected $fillable = [
-        'jadwal_id', // ✅ disesuaikan dengan database
+        'jadwal_id', 
         'id_pasien',
         'keluhan',
         'no_antrian'
@@ -22,7 +22,7 @@ class DaftarPoli extends Model
 
     public function jadwalPeriksa()
     {
-        return $this->belongsTo(JadwalPeriksa::class, 'jadwal_id'); // ✅ FIX
+        return $this->belongsTo(JadwalPeriksa::class, 'jadwal_id'); 
     }
 
     public function periksas()

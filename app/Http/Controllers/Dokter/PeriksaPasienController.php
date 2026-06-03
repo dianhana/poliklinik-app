@@ -23,7 +23,6 @@ class PeriksaPasienController extends Controller
             ->orderBy('no_antrian')
             ->get();
 
-        // ✅ WAJIB return view
         return view('dokter.periksa-pasien.index', compact('daftarPasien'));
     }
 
@@ -51,6 +50,21 @@ class PeriksaPasienController extends Controller
         ]);
 
         foreach ($obatIds as $idObat) {
+
+            $obat = Obat::find($idObat);
+
+            // vali stok abis
+            if ($obat->stok <= 0) {
+
+                return redirect()->back()
+                    ->with('message', 'Stok obat ' . $obat->nama_obat . ' habis!')
+                    ->with('type', 'error');
+            }
+
+            // ngurangin stok
+            $obat->stok -= 1;
+            $obat->save();
+            
             DetailPeriksa::create([
                 'id_periksa' => $periksa->id,
                 'id_obat' => $idObat,
@@ -58,6 +72,6 @@ class PeriksaPasienController extends Controller
         }
 
         return redirect()->route('periksa-pasien.index')
-            ->with('success', 'Data periksa berhasil disimpan'); // ✅ typo fix
+            ->with('success', 'Data periksa berhasil disimpan'); 
     }
 }

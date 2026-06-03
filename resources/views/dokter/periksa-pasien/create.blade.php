@@ -12,6 +12,13 @@
         </h2>
     </div>
 
+    {{-- NOTIFIKASI --}}
+    @if(session('message'))
+        <div class="alert alert-error mb-4">
+            <span>{{ session('message') }}</span>
+        </div>
+    @endif
+
     {{-- Card --}}
     <div class="card bg-base-100 shadow-sm rounded-2xl border border-slate-200">
         <div class="card-body p-8">
@@ -23,15 +30,28 @@
                 {{-- Pilih Obat --}}
                 <div class="form-control mb-5">
                     <label class="label pb-1">
-                        <span class="text-sm font-semibold text-gray-700">Pilih Obat <span class="text-red-500">*</span></span>
+                        <span class="text-sm font-semibold text-gray-700">
+                            Pilih Obat <span class="text-red-500">*</span>
+                        </span>
                     </label>
+
                     <select id="select-obat" class="select select-bordered w-full rounded-lg border-2 px-4">
                         <option value="">-- Pilih Obat --</option>
+
                         @foreach ($obats as $obat)
                             <option value="{{ $obat->id }}"
                                 data-nama="{{ $obat->nama_obat }}"
                                 data-harga="{{ $obat->harga }}">
-                                {{ $obat->nama_obat }} - Rp{{ number_format($obat->harga) }}
+                                
+                                {{ $obat->nama_obat }} 
+                                - Rp{{ number_format($obat->harga) }}
+
+                                @if($obat->stok <= 0)
+                                    (STOK HABIS)
+                                @elseif($obat->stok < 5)
+                                    (STOK MENIPIS)
+                                @endif
+
                             </option>
                         @endforeach
                     </select>
@@ -40,7 +60,9 @@
                 {{-- Obat Terpilih --}}
                 <div class="form-control mb-5">
                     <label class="label pb-1 ">
-                        <span class="text-sm font-semibold text-gray-700">Obat Terpilih</span>
+                        <span class="text-sm font-semibold text-gray-700">
+                            Obat Terpilih
+                        </span>
                     </label>
 
                     <ul id="obat-terpilih" class="flex flex-col gap-2 mb-2 min-h-[48px]"></ul>
@@ -52,8 +74,11 @@
                 {{-- Total Harga --}}
                 <div class="form-control mb-5">
                     <label class="label pb-1">
-                        <span class="text-sm font-semibold text-gray-700">Total Harga</span>
+                        <span class="text-sm font-semibold text-gray-700">
+                            Total Harga
+                        </span>
                     </label>
+
                     <div class="input input-bordered w-full rounded-lg flex items-center bg-slate-50 text-slate-700 font-bold" id="total-harga">
                         Rp 0
                     </div>
@@ -62,8 +87,12 @@
                 {{-- Catatan --}}
                 <div class="form-control mb-8">
                     <label class="label pb-1">
-                        <span class="text-sm font-semibold text-gray-700">Catatan <span class="text-slate-400 font-normal">(Opsional)</span></span>
+                        <span class="text-sm font-semibold text-gray-700">
+                            Catatan 
+                            <span class="text-slate-400 font-normal">(Opsional)</span>
+                        </span>
                     </label>
+
                     <textarea name="catatan" id="catatan" rows="4"
                         placeholder="Masukkan catatan..."
                         class="textarea textarea-bordered w-full border-2 px-4 py-2 rounded-lg resize-none">{{ old('catatan') }}</textarea>
@@ -76,6 +105,7 @@
                         <i class="fas fa-save"></i>
                         Simpan
                     </button>
+
                     <a href="{{ route('periksa-pasien.index') }}"
                         class="btn btn-ghost bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-lg px-6">
                         Batal
@@ -97,6 +127,7 @@
 
         selectObat.addEventListener('change', () => {
             const selectedOption = selectObat.options[selectObat.selectedIndex];
+
             const id = selectedOption.value;
             const nama = selectedOption.dataset.nama;
             const harga = parseInt(selectedOption.dataset.harga || 0);
@@ -104,33 +135,51 @@
             if (!id || daftarObat.some(o => o.id == id)) return;
 
             daftarObat.push({ id, nama, harga });
+
             renderObat();
+
             selectObat.selectedIndex = 0;
         });
 
         function renderObat() {
+
             listObat.innerHTML = '';
+
             let total = 0;
 
             daftarObat.forEach((obat, index) => {
+
                 total += obat.harga;
 
                 const item = document.createElement('li');
+
                 item.className = 'flex items-center justify-between px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-700';
+
                 item.innerHTML = `
-                    <span>${obat.nama} — <span class="font-semibold">Rp ${obat.harga.toLocaleString()}</span></span>
+                    <span>
+                        ${obat.nama} —
+                        <span class="font-semibold">
+                            Rp ${obat.harga.toLocaleString()}
+                        </span>
+                    </span>
+
                     <button type="button"
                         onclick="hapusObat(${index})"
                         class="btn btn-sm bg-red-500 hover:bg-red-600 text-white border-none rounded-lg px-3">
                         <i class="fas fa-trash"></i>
                     </button>
                 `;
+
                 listObat.appendChild(item);
             });
 
             inputBiaya.value = total;
+
             totalHargaEl.textContent = `Rp ${total.toLocaleString()}`;
-            inputObatJson.value = JSON.stringify(daftarObat.map(o => o.id));
+
+            inputObatJson.value = JSON.stringify(
+                daftarObat.map(o => o.id)
+            );
         }
 
         function hapusObat(index) {
